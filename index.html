@@ -2,52 +2,53 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>SKY BANK</title>
+<title>SB Sky Bank</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-body{font-family:Arial;background:#15b9ff;margin:0;padding:0}
-.container{width:90%;padding:15px;background:#15b9ff}
-header{background:#00395d;color:white;padding:14px;display:flex;justify-content:space-between;align-items:center;position:relative}
-.menu-icon{font-size:30px;cursor:pointer}
-#judulHeader{font-size:18px;font-weight:bold;text-align:center;flex:1}
-#btnDiscord{background:#ffd700;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold}
+body{font-family:Arial, sans-serif;background:#15b9ff;margin:0;padding:0}
+.container{width:95%;max-width:50%;margin:auto;padding:10px;background:#15b9ff;overflow-x:auto;}
+header{background:#00395d;color:white;padding:14px;display:flex;justify-content:space-between;align-items:center;position:relative;font-size:18px}
+.menu-icon{font-size:28px;cursor:pointer}
+#judulHeader{font-weight:bold;text-align:center;flex:1}
+#btnDiscord{background:#ffd700;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:16px}
 .dropdown{display:none;position:absolute;top:60px;left:10px;background:white;border-radius:7px;overflow:hidden;box-shadow:0 7px 20px rgba(0,0,0,.25);z-index:1000;flex-direction:column}
-.dropdown button{display:block;width:200px;border:none;background:white;padding:14px;text-align:left;font-size:16px;cursor:pointer;border-bottom:1px solid #e5e5e5}
+.dropdown button{display:block;width:200px;border:none;background:white;padding:12px;text-align:left;font-size:16px;cursor:pointer;border-bottom:1px solid #e5e5e5}
 .dropdown button:hover{background:#d8edff}
-#totalKasHeading{text-align:right;font-size:20px;color:#00395d;margin:10px 0 5px 0}
-table{border-collapse:collapse;width:100%;margin-top:0;transform:scale(0.78);transform-origin:top left}
-th,td{border:1px solid #9bbfd6;padding:4px;text-align:center;font-size:15px;background:white;width:40px}
-th.name-col,td.name-col{position:sticky;left:0;background:#d6f2ff;font-weight:bold;text-align:left;min-width:140px}
+#totalKasHeading{text-align:right;font-size:18px;color:#00395d;margin:10px 0 5px 0}
+table{border-collapse:collapse;width:100%;margin-top:0;font-size:16px}
+th,td{border:1px solid #9bbfd6;padding:6px;text-align:center;background:white;min-width:35px}
+th.name-col,td.name-col{position:sticky;left:0;background:#d6f2ff;font-weight:bold;text-align:left;min-width:120px}
 thead th{position:sticky;top:0;background:#bde9ff;z-index:2}
-input[type=checkbox]{width:20px;height:20px}
-#struk{display:none;font-family:monospace;background:white;padding:30px;font-size:22px;line-height:1.6}
+input[type=checkbox]{width:22px;height:22px}
+#struk{display:none;font-family:monospace;background:white;padding:30px;font-size:20px;line-height:1.6}
 footer{text-align:center;padding:10px;background:#00395d;color:white;margin-top:15px;font-size:14px;border-radius:5px}
 
 /* MODAL INPUT */
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;justify-content:center;align-items:center}
-.modal-content{background:white;padding:20px;border-radius:10px;min-width:300px}
-.modal-content input{width:100%;padding:8px;font-size:16px;margin-bottom:10px}
-.modal-content button{padding:8px 12px;font-size:16px;margin-right:5px}
+.modal-content{background:white;padding:20px;border-radius:10px;min-width:280px}
+.modal-content input{width:100%;padding:10px;font-size:16px;margin-bottom:10px}
+.modal-content button{padding:10px 15px;font-size:16px;margin-right:5px}
 </style>
 </head>
 <body>
 
 <header>
   <span class="menu-icon" onclick="toggleMenu()">☰</span>
-  <div id="judulHeader">SKY BANK — 12 PEKAN</div>
+  <div id="judulHeader">BANK SKY — 12 PEKAN</div>
   <button id="btnDiscord" onclick="kirimDiscord()">Kirim Laporan</button>
 </header>
 
 <div class="dropdown" id="menuKas">
   <button onclick="openPopup('keluar')">Input Pengeluaran</button>
-  <button onclick="openPopup('sisa')">Input Sisa Bank</button>
-  <button onclick="openPopup('edit')">Edit Total Bank</button>
-  <button onclick="openReset()">Reset Bank</button>
+  <button onclick="openPopup('sisa')">Input Sisa Kas</button>
+  <button onclick="openPopup('edit')">Edit Total Kas</button>
+  <button onclick="openReset()">Reset Kas</button>
   <button onclick="undo()">Undo</button>
 </div>
 
 <div class="container">
-<h2 id="totalKasHeading">Total Bank: <span id="totalKas">0</span></h2>
+<h2 id="totalKasHeading">Total Kas: <span id="totalKas">0</span></h2>
+<div style="overflow-x:auto">
 <table id="kasTable">
 <thead>
 <tr><th class="name-col">Nama</th>
@@ -56,6 +57,7 @@ footer{text-align:center;padding:10px;background:#00395d;color:white;margin-top:
 </thead>
 <tbody id="bodyKas"></tbody>
 </table>
+</div>
 </div>
 
 <footer>Powered by Mr.Sholah</footer>
@@ -75,8 +77,7 @@ footer{text-align:center;padding:10px;background:#00395d;color:white;margin-top:
 
 <script>
 const PASSWORD="1234";
-let totalKas=0,totalPengeluaran=0,uangMasuk=0,tempVal=0;
-let history=[],modalMode='';
+let totalKas=0,totalPengeluaran=0,uangMasuk=0,history=[],modalMode='';
 
 // format angka per 3 digit
 function formatRupiah(num){ return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
@@ -86,7 +87,7 @@ function toggleMenu(){ let m=document.getElementById("menuKas"); m.style.display
 window.onclick=function(e){ const dropdown=document.getElementById("menuKas"); if(e.target!==dropdown && !dropdown.contains(e.target) && e.target.className!=="menu-icon") dropdown.style.display="none"; }
 
 // DAFTAR NAMA SESUAI ABJAD
-const daftarNama = ["Abtiq","Aditya","Akmal","Aliya","Aqida","Ayu","Dhiya","Dimas","Dani","Deny","Dhani","Fitri","Firman","Fiza","Frina","Hasbi","Hana","Herikus","Ita","Izul","Jannah","Jauhari","Khalisna","Kuswanto","Mazidatur","Nauval","Noval","Pitri","Qusyoi","Rani","Rika","Rima","Riyan","Sholah","Somad","Tio","Tin","Uswatun","Virgi","Wirda"];
+const daftarNama = ["Abtiq","Aditya","Akmal","Aliya","Aqida","Ayu","Dhiya","Dimas","Dani","Deny","Dhani","Fitri","Firman","Fiza","Frina","Hasbi","Hana","Herikus","Ita","Izul","Jannah","Jauhari","Khalisna","Kuswanto","Mazidatur","Nauval","Noval","Pitri","Qusyoi","Rani","Rika","Rima","Ryan","Sholah","Somad","Tio","Tin","Uswatun","Virgi","Wirda"];
 daftarNama.sort();
 
 daftarNama.forEach(n=>{
@@ -95,7 +96,6 @@ daftarNama.forEach(n=>{
   row+="</tr>"; bodyKas.innerHTML+=row;
 });
 
-// update bank saat centang
 const nominalPerCentang=5000;
 function updateKasOnCheck(c){
   history.push({type:'check', checkbox:c, prev:c.checked});
@@ -132,7 +132,7 @@ function formatModalNumber(input){
 }
 function openPopup(mode){
   modalMode=mode;
-  document.getElementById("modalLabel").innerText=(mode==="keluar"?"Pengeluaran":mode==="sisa"?"Sisa Bank":"Edit Total Bank");
+  document.getElementById("modalLabel").innerText=(mode==="keluar"?"Pengeluaran":mode==="sisa"?"Sisa Kas":"Edit Total Kas");
   document.getElementById("modalNumber").value="";
   document.getElementById("modalInput").style.display="flex";
 }
@@ -151,14 +151,14 @@ function submitModal(){
   alert("Berhasil ✔️ (Nominal: Rp "+formatRupiah(val)+")");
 }
 
-// reset bank
+// reset kas
 function openReset(){
-  if(confirm("Yakin reset semua bank?")){
+  if(confirm("Yakin reset semua kas?")){
     let pass=prompt("Password:"); if(pass!==PASSWORD){alert("Password salah!"); return;}
     history.push({type:'reset', totalKas,totalPengeluaran,uangMasuk,checkboxes:Array.from(document.querySelectorAll(".minggu")).map(c=>c.checked)});
     totalKas=0; totalPengeluaran=0; uangMasuk=0;
     document.querySelectorAll(".minggu").forEach(c=>c.checked=false); setKas(); simpanData();
-    alert("Bank berhasil di-reset ✔️");
+    alert("Kas berhasil di-reset ✔️");
   }
 }
 
@@ -171,7 +171,7 @@ function undo(){
   if(last.type==='reset'){ totalKas=last.totalKas; totalPengeluaran=last.totalPengeluaran; uangMasuk=last.uangMasuk; last.checkboxes.forEach((v,i)=>document.querySelectorAll(".minggu")[i].checked=v); setKas(); simpanData();}
 }
 
-// Kirim laporan Discord (gambar rapi tetap KAS PAI B 23)
+// Kirim laporan Discord (tetap seperti sebelumnya)
 async function kirimDiscord(){
   const area=document.createElement("div");
   area.style.display="block";
@@ -182,14 +182,12 @@ async function kirimDiscord(){
   area.style.width="fit-content";
   area.style.whiteSpace="nowrap";
 
-  // Header dan summary tetap "KAS PAI B 23"
   let sisaText = totalKas>=0?`Rp ${formatRupiah(totalKas)}`:`Hutang Rp ${formatRupiah(-totalKas)}`;
   area.innerHTML=`📌 LAPORAN KAS PAI B 23<br><br>`;
   area.innerHTML+=`Uang Masuk : Rp ${formatRupiah(uangMasuk)}<br>`;
   area.innerHTML+=`Pengeluaran : Rp ${formatRupiah(totalPengeluaran)}<br>`;
   area.innerHTML+=`Sisa Kas : ${sisaText}<br><br>`;
 
-  // Tabel clone untuk gambar, P1-P12
   let table=document.createElement("table");
   table.style.borderCollapse="collapse";
   table.style.fontSize="18px";
@@ -223,7 +221,7 @@ async function kirimDiscord(){
   const dataURL=canvas.toDataURL("image/png");
   const blob=await (await fetch(dataURL)).blob();
   const form=new FormData();
-  form.append("file",blob,"LaporanBank.png");
+  form.append("file",blob,"LaporanKas.png");
   fetch("https://discord.com/api/webhooks/1446877628614316202/I8MpXESGCYtuRlyaflcgCILn_ly4NYClUdeWdKFZX8zveS9Rqg71mnKQrQYxsiJOqt3q",{method:"POST",body:form});
   alert("Laporan terkirim 💙");
 }
