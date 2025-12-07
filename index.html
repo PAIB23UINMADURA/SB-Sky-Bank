@@ -5,110 +5,276 @@
 <title>SB Sky Bank</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-body{font-family:Arial, sans-serif;background:#15b9ff;margin:0;padding:0}
-.container{width:90%;max-width:100%;margin:auto;padding:5px;background:#15b9ff;overflow-x:auto;}
-header{background:#00395d;color:white;padding:50px;display:flex;justify-content:space-between;align-items:center;position:relative;font-size:18px}
-.menu-icon{font-size:28px;cursor:pointer}
-#judulHeader{font-weight:bold;text-align:center;flex:1}
-#btnDiscord{background:#ffd700;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:16px}
-.dropdown{display:none;position:absolute;top:60px;left:10px;background:white;border-radius:7px;overflow:hidden;box-shadow:0 7px 20px rgba(0,0,0,.25);z-index:1000;flex-direction:column}
-.dropdown button{display:block;width:200px;border:none;background:white;padding:12px;text-align:left;font-size:16px;cursor:pointer;border-bottom:1px solid #e5e5e5}
-.dropdown button:hover{background:#d8edff}
-#totalKasHeading{text-align:right;font-size:18px;color:#00395d;margin:10px 0 5px 0}
-table{border-collapse:collapse;width:100%;margin-top:0;font-size:16px}
+body{font-family:Arial, sans-serif;background:#15b9ff;margin:0;padding:0;overflow-x:hidden;}
+header{background:#00395d;color:white;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;font-size:28px;}
+.menu-icon{font-size:50px;cursor:pointer;}
+#judulHeader{font-weight:bold;text-align:center;flex:1;font-size:36px;}
+#btnDiscord{background:#ffd700;border:none;padding:15px 25px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:20px}
+
+/* UNDO & REDO BUTTON */
+.undo-redo-box{text-align:right;padding:12px 40px;}
+.undo-redo-box span{font-size:45px;cursor:pointer;margin-left:20px;font-weight:bold;}
+
+/* SLIDE MENU */
+.side-menu{height:100%;width:0;position:fixed;top:0;left:0;background:white;overflow-x:hidden;transition:0.4s;padding-top:60px;z-index:10000;box-shadow:4px 0 20px rgba(0,0,0,0.3)}
+.side-menu h2{padding:0 20px;margin-bottom:30px;color:#00395d;}
+.side-menu button{display:block;width:90%;margin:10px auto;padding:18px;font-size:22px;border:none;background:#d6f2ff;cursor:pointer;border-radius:8px;text-align:left}
+.side-menu button:hover{background:#bde9ff;}
+.side-menu .kas-info{margin:20px;font-size:24px;color:#00395d;line-height:2}
+
+/* TABLE */
+.container{width:90%;margin:auto;padding:5px;background:#15b9ff;overflow-x:auto;}
+table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{border:1px solid #9bbfd6;padding:6px;text-align:center;background:white;min-width:35px}
 th.name-col,td.name-col{position:sticky;left:0;background:#d6f2ff;font-weight:bold;text-align:left;min-width:120px}
 thead th{position:sticky;top:0;background:#bde9ff;z-index:2}
 input[type=checkbox]{width:22px;height:22px}
-#struk{display:none;font-family:monospace;background:white;padding:30px;font-size:20px;line-height:1.6}
+
 footer{text-align:center;padding:10px;background:#00395d;color:white;margin-top:15px;font-size:14px;border-radius:5px}
 
 /* MODAL INPUT */
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;justify-content:center;align-items:center}
-.modal-content{background:white;padding:20px;border-radius:10px;min-width:280px}
-.modal-content input{width:100%;padding:10px;font-size:16px;margin-bottom:10px}
-.modal-content button{padding:10px 15px;font-size:16px;margin-right:5px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10001;justify-content:center;align-items:center}
+.modal-content{background:white;padding:30px;border-radius:15px;min-width:400px;max-width:90%;}
+.modal-content input{width:100%;padding:15px;font-size:20px;margin-bottom:15px}
+.modal-content button{padding:12px 20px;font-size:18px;margin-right:10px}
+
+/* RESET BUTTON */
+#modalReset .modal-content button{width:100%;margin:5px 0;padding:15px;font-size:20px;border-radius:10px;font-weight:bold}
 </style>
 </head>
 <body>
 
+<!-- SOUND -->
+<audio id="soundSave" src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAA"></audio>
+<audio id="soundReset" src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA... (dipersingkat) ..."></audio>
+
 <header>
-  <span class="menu-icon" onclick="toggleMenu()">☰</span>
+  <span class="menu-icon" onclick="openMenu()">☰</span>
   <div id="judulHeader">BANK SKY — 12 PEKAN</div>
   <button id="btnDiscord" onclick="kirimDiscord()">Kirim Laporan</button>
 </header>
+<!-- UNDO / REDO -->
+<div class="undo-redo-box">
+  <span onclick="undo()">⟲</span>
+  <span onclick="redo()">⟳</span>
+</div>
 
-<div class="dropdown" id="menuKas">
+<!-- SIDE MENU -->
+<div id="sideMenu" class="side-menu">
+  <h2>Data Kas</h2>
+  <div class="kas-info">
+    <div>Uang Masuk: <span id="uangMasukMenu">0</span></div>
+    <div>Pengeluaran: <span id="totalPengeluaranMenu">0</span></div>
+    <div>Total Kas: <span id="totalKasMenu">0</span></div>
+  </div>
   <button onclick="openPopup('keluar')">Input Pengeluaran</button>
-  <button onclick="openPopup('sisa')">Input Sisa Kas</button>
+  <button onclick="openPopup('masuk')">Input Uang Masuk</button>
   <button onclick="openPopup('edit')">Edit Total Kas</button>
   <button onclick="openReset()">Reset Kas</button>
-  <button onclick="undo()">Undo</button>
+  <button onclick="closeMenu()">Tutup</button>
 </div>
 
 <div class="container">
-<h2 id="totalKasHeading">Total Kas: <span id="totalKas">0</span></h2>
-<div style="overflow-x:auto">
+<h2>Tabel Kas Peserta</h2>
 <table id="kasTable">
-<thead>
-<tr><th class="name-col">Nama</th>
-<script>for(let i=1;i<=12;i++){document.write("<th>P"+i+"</th>")}</script>
-</tr>
-</thead>
+<thead><tr><th class="name-col">Nama</th><script>for(let i=1;i<=12;i++)document.write("<th>P"+i+"</th>")</script></tr></thead>
 <tbody id="bodyKas"></tbody>
 </table>
 </div>
-</div>
 
 <footer>Powered by Mr.Sholah</footer>
-<div id="struk"></div>
 
-<!-- Modal Input -->
+<!-- MODAL INPUT -->
 <div class="modal" id="modalInput">
   <div class="modal-content">
     <label id="modalLabel"></label>
-    <input type="text" id="modalNumber" oninput="formatModalNumber(this)">
-    <div>
-      <button onclick="submitModal()">Simpan</button>
-      <button onclick="closeModal()">Batal</button>
-    </div>
+    <input type="text" id="inputMasuk" placeholder="Uang Masuk" oninput="formatNumber(this)" style="display:none">
+    <input type="text" id="inputKeluar" placeholder="Pengeluaran" oninput="formatNumber(this)" style="display:none">
+    <input type="text" id="inputTotal" placeholder="Total Kas" oninput="formatNumber(this)" style="display:none">
+    <button onclick="submitModal()">Simpan</button>
+    <button onclick="closeModal()">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL RESET -->
+<div class="modal" id="modalReset">
+  <div class="modal-content">
+    <h2>Pilih Jenis Reset</h2>
+    <button style="background:#2ecc71" onclick="resetKasPilihan('kas')">Hapus Data Kas Saja</button>
+    <button style="background:#f1c40f" onclick="resetKasPilihan('check')">Hapus Checklist Saja</button>
+    <button style="background:#e74c3c;color:white" onclick="resetKasPilihan('all')">Hapus Semua</button>
+    <button onclick="closeReset()" style="margin-top:10px;background:#555;color:white">Batal</button>
   </div>
 </div>
 
 <script>
-const PASSWORD="1234";
-let totalKas=0,totalPengeluaran=0,uangMasuk=0,history=[],modalMode='';
+let totalKas=0,totalPengeluaran=0,uangMasuk=0;
+const nominalPerCentang=5000;
+let historyUndo=[],historyRedo=[];
 
-// format angka per 3 digit
-function formatRupiah(num){ return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function formatRupiah(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function formatNumber(i){i.value=i.value.replace(/\D/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,".")}
 
-// DROPDOWN toggle
-function toggleMenu(){ let m=document.getElementById("menuKas"); m.style.display=(m.style.display==="block")?"none":"block"; }
-window.onclick=function(e){ const dropdown=document.getElementById("menuKas"); if(e.target!==dropdown && !dropdown.contains(e.target) && e.target.className!=="menu-icon") dropdown.style.display="none"; }
+function openMenu(){sideMenu.style.width="350px";history.pushState({menu:true},"");}
+function closeMenu(){sideMenu.style.width="0";}
+document.addEventListener("keydown", e=>{if(e.key==="Escape") closeMenu();});
 
-// DAFTAR NAMA SESUAI ABJAD
-const daftarNama = ["Abtiq","Aditya","Akmal","Aliya","Aqida","Ayu","Dhiya","Dimas","Dani","Deny","Dhani","Fitri","Firman","Fiza","Frina","Hasbi","Hana","Herikus","Ita","Izul","Jannah","Jauhari","Khalisna","Kuswanto","Mazidatur","Nauval","Noval","Pitri","Qusyoi","Rani","Rika","Rima","Ryan","Sholah","Somad","Tio","Tin","Uswatun","Virgi","Wirda"];
-daftarNama.sort();
-
+/* CETAK TABEL */
+const daftarNama=[ "Abtiq","Aditya","Akmal","Aliya","Aqida","Ayu","Dhiya","Dimas","Dani","Deny","Dhani","Dwi","Fitri","Firman","Fiza","Frina","Hasbi","Hana","Ita","Izul","Jannah","Jauhari","Khalisna","Kuswanto","Nia","Nauval","Noval","Pitri","Qusyoi","Rani","Rika","Rima","Ryan","Sholah","Somad","Tio","Tin","Uswatun","Virgi","Wirda" ].sort();
 daftarNama.forEach(n=>{
-  let row=`<tr><td class="name-col">${n}</td>`;
-  for(let i=1;i<=12;i++){ row+=`<td><input type="checkbox" class="minggu" data-nama="${n}" data-minggu="${i}" onclick="updateKasOnCheck(this)"></td>`;}
-  row+="</tr>"; bodyKas.innerHTML+=row;
+  let r=`<tr><td class="name-col">${n}</td>`;
+  for(let i=1;i<=12;i++) r+=`<td><input type="checkbox" class="minggu" data-nama="${n}" data-minggu="${i}" onclick="updateKasOnCheck(this)"></td>`;
+  r+="</tr>";
+  bodyKas.innerHTML+=r;
 });
 
-const nominalPerCentang=5000;
-function updateKasOnCheck(c){
-  history.push({type:'check', checkbox:c, prev:c.checked});
-  if(c.checked){ uangMasuk += nominalPerCentang; totalKas += nominalPerCentang;}
-  else { uangMasuk -= nominalPerCentang; totalKas -= nominalPerCentang;}
-  setKas(); simpanData();
-}
-
-function setKas(){ document.getElementById("totalKas").innerText=formatRupiah(totalKas); }
-
-function simpanData(){
+/* HISTORY SNAPSHOT */
+function snapshot(){
   const data={};
   document.querySelectorAll(".minggu").forEach(c=>data[c.dataset.nama+"-"+c.dataset.minggu]=c.checked);
+  return JSON.stringify({totalKas,totalPengeluaran,uangMasuk,data});
+}
+function restore(s){
+  totalKas=s.totalKas; totalPengeluaran=s.totalPengeluaran; uangMasuk=s.uangMasuk;
+  document.querySelectorAll(".minggu").forEach(c=>c.checked=s.data[c.dataset.nama+"-"+c.dataset.minggu]||false);
+  updateUI();
+}
+function pushHistory(){historyUndo.push(snapshot());historyRedo=[];}
+function undo(){if(!historyUndo.length)return alert("Tidak ada undo");historyRedo.push(snapshot());restore(JSON.parse(historyUndo.pop()));save();}
+function redo(){if(!historyRedo.length)return alert("Tidak ada redo");historyUndo.push(snapshot());restore(JSON.parse(historyRedo.pop()));save();}
+
+/* CHECKBOX LOGIC */
+function updateKasOnCheck(c){
+  pushHistory();
+  if(c.checked){uangMasuk+=nominalPerCentang;totalKas+=nominalPerCentang;}
+  else{uangMasuk-=nominalPerCentang;totalKas-=nominalPerCentang;}
+  save();updateUI();
+}
+
+function updateUI(){
+  uangMasukMenu.innerText=formatRupiah(uangMasuk);
+  totalPengeluaranMenu.innerText=formatRupiah(totalPengeluaran);
+  totalKasMenu.innerText=formatRupiah(totalKas);
+}
+function save(){localStorage.setItem("snapshot",snapshot());}
+window.onload=()=>{let s=localStorage.getItem("snapshot");if(s)restore(JSON.parse(s));};
+
+/* MODAL INPUT */
+let mode="";
+function openPopup(m){
+  mode=m;
+  inputMasuk.style.display=inputKeluar.style.display=inputTotal.style.display="none";
+  if(m==="masuk"){modalLabel.innerText="Input Uang Masuk";inputMasuk.style.display="block";}
+  if(m==="keluar"){modalLabel.innerText="Input Pengeluaran";inputKeluar.style.display="block";}
+  if(m==="edit"){modalLabel.innerText="Edit Total Kas";inputMasuk.style.display="block";inputKeluar.style.display="block";inputTotal.style.display="block";}
+  inputMasuk.value=inputKeluar.value=inputTotal.value="";
+  modalInput.style.display="flex";
+}
+function closeModal(){modalInput.style.display="none";}
+function submitModal(){
+  pushHistory();
+  let masuk=+inputMasuk.value.replace(/\./g,'')||0;
+  let keluar=+inputKeluar.value.replace(/\./g,'')||0;
+  let total=+inputTotal.value.replace(/\./g,'')||0;
+  if(mode==="masuk"&&masuk){uangMasuk+=masuk;totalKas+=masuk;}
+  if(mode==="keluar"&&keluar){totalPengeluaran+=keluar;totalKas-=keluar;}
+  if(mode==="edit"){if(masuk)uangMasuk=masuk;if(keluar)totalPengeluaran=keluar;if(total)totalKas=total;}
+  document.getElementById("soundSave").play();
+  updateUI();save();closeModal();alert("Berhasil!");
+}
+
+/* RESET */
+function openReset(){modalReset.style.display="flex";}
+function closeReset(){modalReset.style.display="none";}
+function resetKasPilihan(t){
+  pushHistory();
+  if(t==="kas"||t==="all"){totalKas=0;totalPengeluaran=0;uangMasuk=0;}
+  if(t==="check"||t==="all"){document.querySelectorAll(".minggu").forEach(c=>c.checked=false);}
+  document.getElementById("soundReset").play();
+  updateUI();save();closeReset();alert("Reset berhasil!");
+}
+
+/* DISCORD EXPORT */
+async function kirimDiscord(){
+  let lokasi = prompt("Masukkan lokasi laporan:");
+  if(!lokasi || lokasi.trim()==="") return alert("Lokasi wajib diisi!");
+
+  let now=new Date();
+  let hari=now.toLocaleDateString("id-ID",{weekday:"long"});
+  let tanggal=now.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+  let waktu=now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+
+  const area=document.createElement("div");
+  area.style.display="block";
+  area.style.fontFamily="monospace";
+  area.style.background="white";
+  area.style.padding="20px";
+  area.style.lineHeight="1.6";
+  area.style.whiteSpace="nowrap";
+
+  let sisa = totalKas>=0 ? `Rp ${formatRupiah(totalKas)}` : `Hutang Rp ${formatRupiah(-totalKas)}`;
+
+  area.innerHTML += `📌 LAPORAN KAS PAI B 23<br><br>`;
+  area.innerHTML += `🗓 ${hari}, ${tanggal} — ${waktu}<br>`;
+  area.innerHTML += `📍 Lokasi: ${lokasi}<br><br>`;
+  area.innerHTML += `Uang Masuk : Rp ${formatRupiah(uangMasuk)}<br>`;
+  area.innerHTML += `Pengeluaran : Rp ${formatRupiah(totalPengeluaran)}<br>`;
+  area.innerHTML += `Sisa Kas : ${sisa}<br><br>`;
+
+  /* TABEL DISCORD */
+  let table=document.createElement("table");
+  table.style.borderCollapse="collapse";
+  table.style.fontSize="18px";
+  table.style.textAlign="center";
+
+  let thead=document.createElement("thead");
+  let tr=document.createElement("tr");
+  let th=document.createElement("th");
+  th.innerText="Nama"; th.style.minWidth="150px"; th.style.border="1px solid black"; tr.appendChild(th);
+  for(let i=1;i<=12;i++){
+    let thP=document.createElement("th");
+    thP.innerText="P"+i; thP.style.minWidth="30px"; thP.style.border="1px solid black";
+    tr.appendChild(thP);
+  }
+  thead.appendChild(tr); table.appendChild(thead);
+
+  let tbody=document.createElement("tbody");
+  daftarNama.forEach(n=>{
+    let tr=document.createElement("tr");
+    let tdName=document.createElement("td");
+    tdName.innerText=n;
+    tdName.style.border="1px solid black";
+    tdName.style.textAlign="left";
+    tr.appendChild(tdName);
+    for(let i=1;i<=12;i++){
+      let td=document.createElement("td");
+      let cek=document.querySelector(`input[data-nama="${n}"][data-minggu="${i}"]`).checked;
+      td.innerText = cek ? "✔️" : "";
+      td.style.border="1px solid black";
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+
+  document.body.appendChild(area);
+  const canvas = await html2canvas(area);
+  area.remove();
+
+  const blob = await (await fetch(canvas.toDataURL("image/png"))).blob();
+  const form = new FormData();
+  form.append("file", blob, "LaporanKas.png");
+
+  fetch("https://discord.com/api/webhooks/1446877628614316202/I8MpXESGCYtuRlyaflcgCILn_ly4NYClUdeWdKFZX8zveS9Rqg71mnKQrQYxsiJOqt3q", {
+    method:"POST", body:form
+  });
+
+  alert("Laporan terkirim 💙");
+}
+</script>
+</body>
+</html>  document.querySelectorAll(".minggu").forEach(c=>data[c.dataset.nama+"-"+c.dataset.minggu]=c.checked);
   localStorage.setItem("kasData",JSON.stringify(data));
   localStorage.setItem("totalKas",totalKas);
   localStorage.setItem("totalPengeluaran",totalPengeluaran);
